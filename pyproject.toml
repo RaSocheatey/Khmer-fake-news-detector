@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "khmer-fakenews"
+version = "0.4.0"
+description = "Detect misleading Khmer social-media posts with NLP, claim matching and image forensics"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Ra Socheatey" }]
+keywords = ["khmer", "cambodia", "fake-news", "misinformation", "nlp", "data-science"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Natural Language :: Khmer",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "pandas>=2.0",
+  "numpy>=1.24",
+  "scikit-learn>=1.4",
+  "matplotlib>=3.7",
+  "joblib>=1.3",
+  "requests>=2.31",
+  "pyyaml>=6.0",
+  "khmer-nltk>=1.6",
+  "pillow>=10.0",
+  "imagehash>=4.3",
+]
+
+[project.optional-dependencies]
+app = ["fastapi>=0.115", "uvicorn>=0.30", "python-multipart>=0.0.9"]
+semantic = ["sentence-transformers>=3.0"]
+dl = ["torch>=2.2", "transformers>=4.44", "datasets>=2.20", "accelerate>=0.33"]
+notebooks = ["jupyter", "nbconvert", "ipykernel", "scipy"]
+dev = ["pytest>=8", "ruff>=0.5", "httpx>=0.27", "fastapi>=0.115", "uvicorn>=0.30", "python-multipart>=0.0.9"]
+
+[project.scripts]
+kfn = "khmer_fakenews.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning", "ignore::SyntaxWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = ["notebooks", "web"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N"]
+ignore = ["E702", "B023", "B905", "N803", "N806"]
+
+[tool.ruff.lint.per-file-ignores]
+# long Markdown table rows and UI strings read better on one line
+"src/khmer_fakenews/benchmark/run.py" = ["E501"]

@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Data: large or regenerated files (keep folders via .gitkeep)
+data/raw/*
+data/processed/*
+data/external/*
+!data/**/.gitkeep
+
+# Your labelled posts: commit them only when you are ready to share
+# (remove the next line to version them)
+data/labeled/my_labeled_posts.csv
+
+# Models and generated reports (rebuild with `kfn demo` / `kfn train`)
+models/*
+!models/.gitkeep
+reports/*
+!reports/.gitkeep
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Web app (install with npm ci, build with npm run build)
+web/node_modules/
+web/dist/
+
+# ELA outputs from the CLI
+examples/*_ela.png

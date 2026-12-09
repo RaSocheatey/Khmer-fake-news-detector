@@ -1,0 +1,75 @@
+# Central configuration. Every script reads from here, so experiments are
+# reproducible: change a value, re-run, and note the change in docs/DEVLOG.md.
+
+seed: 42
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  real_news: data/processed/real_news.csv
+  dataset: data/processed/dataset.csv
+  demo_seed: data/demo/demo_fake_seed.csv
+  labeled: data/labeled/my_labeled_posts.csv
+  factchecks: data/external/factchecks.csv
+  known_images: data/known_fake_images
+  models_dir: models
+  reports_dir: reports
+
+real_news:
+  url: https://huggingface.co/datasets/Zedthecodex/KhmerTimes-Summary/resolve/main/KhmerTimes-Summary-Latest.csv
+  raw_file: khmertimes.csv
+  n_samples: 1500
+  lead_sentences: 2        # keep only the opening, so news ≈ post length
+  max_chars: 350
+
+factchecks:
+  base_url: https://cambodia.factcrescendo.com/wp-json/wp/v2
+  pages: 5
+  per_page: 50
+  delay_seconds: 1.0       # be polite to the website
+
+dataset:
+  min_real_fakes: 30       # below this, demo posts are added so code still runs
+  real_per_fake: 3         # class balance: at most 3 real per fake
+
+features:
+  word_ngram: [1, 2]
+  char_ngram: [2, 4]
+  min_df: 2
+  max_char_features: 50000
+
+training:
+  test_size: 0.2
+  cv_folds: 5
+  models: [naive_bayes, logistic_regression, linear_svm]
+
+risk_levels:               # probability thresholds shown in the app
+  high: 0.70
+  medium: 0.40
+
+matching:
+  show_above: 0.25         # show matches above this cosine similarity
+  same_claim: 0.40         # likely the same story
+  semantic_model: intfloat/multilingual-e5-small
+
+vision:
+  phash_max_distance: 10   # of 64 bits
+  ela_quality: 90
+  ela_scale: 15
+
+# Public English benchmark with REAL fact-checker labels (runs today, no labelling needed)
+benchmark:
+  name: LIAR2
+  base_url: https://huggingface.co/datasets/chengxuphd/liar2/resolve/main
+  raw_dir: data/raw/liar2
+  # original 6 PolitiFact ratings -> binary task
+  fake_labels: [0, 1, 2]      # pants-on-fire, false, barely-true
+  real_labels: [3, 4, 5]      # half-true, mostly-true, true
+  temporal_train_until: 2020  # drift experiment: train <= 2020, test >= 2022
+  temporal_test_from: 2022
+  min_context_rows: 40        # per-context breakdown only for contexts with enough test rows
+  # hyperparameter search on the VALIDATION set (one setting per model)
+  grid:
+    naive_bayes: {alpha: [0.1, 0.5, 1.0]}
+    logistic_regression: {C: [0.25, 1.0, 4.0]}
+    linear_svm: {estimator__C: [0.02, 0.1, 0.5]}
